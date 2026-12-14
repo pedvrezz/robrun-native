@@ -84,8 +84,16 @@ public static class ModelPreview
 
 
 
-        CompatibilityMaterialResolver.Apply(
-            instance, originalMaterial);
+        if (System.Environment.GetEnvironmentVariable(
+            "ASSEMBLE_CHARACTER") == "1")
+        {
+            CharacterAssembler.Assemble(instance, bundle);
+        }
+        else
+        {
+            CompatibilityMaterialResolver.Apply(
+                instance, originalMaterial);
+        }
 
         Bounds bounds = renderers[0].bounds;
 
