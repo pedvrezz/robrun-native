@@ -65,6 +65,13 @@ public static class ModelPreview
         Debug.Log("MODEL_LOAD_SUCCESS: " + model.name);
 
         var instance = Object.Instantiate(model);
+
+        if (System.Environment.GetEnvironmentVariable(
+            "INSPECT_CHARACTER") == "1")
+        {
+            CharacterInspector.Inspect(instance);
+        }
+
         var renderers = instance.GetComponentsInChildren<Renderer>(true);
 
         Debug.Log("Renderers: " + renderers.Length);
