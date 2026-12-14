@@ -68,6 +68,49 @@ public static class ModelPreview
             return false;
         }
 
+
+        var compatibleShader = Resources.Load<Shader>("NativeLit");
+
+        Debug.Log("COMPAT_SHADER: " +
+            (compatibleShader != null ? compatibleShader.name : "NULL"));
+
+        if (compatibleShader != null)
+        {
+            Debug.Log("COMPAT_SUPPORTED: " +
+                compatibleShader.isSupported);
+        }
+
+        var baseMap = bundle.LoadAsset<Texture2D>(
+            "Assets/Content/Character/Misc/Bags/Material/" +
+            "Bag01_type01_paint01_BaseMap.png");
+
+        Debug.Log("COMPAT_TEXTURE: " +
+            (baseMap != null ? baseMap.name : "NULL"));
+
+        if (compatibleShader != null &&
+            compatibleShader.isSupported &&
+            baseMap != null)
+        {
+            var compatibleMaterial = new Material(compatibleShader);
+
+            compatibleMaterial.SetTexture("_MainTex", baseMap);
+            compatibleMaterial.SetColor("_Color", Color.white);
+
+            foreach (var renderer in renderers)
+            {
+                var materials = renderer.sharedMaterials;
+
+                for (int i = 0; i < materials.Length; i++)
+                    materials[i] = compatibleMaterial;
+
+                renderer.sharedMaterials = materials;
+            }
+
+            Debug.Log("COMPAT_MATERIAL_APPLIED: " + renderers.Length);
+            Debug.Log("TEXTURE_SIZE: " +
+                baseMap.width + "x" + baseMap.height);
+        }
+
         Bounds bounds = renderers[0].bounds;
 
         foreach (var renderer in renderers)
