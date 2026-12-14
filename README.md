@@ -1,17 +1,31 @@
 # robrun-native
 
-Experimental project exploring native Linux support for ROB RUN
-without Wine or Proton.
+Experimental native Linux support for ROB RUN.
 
 ## Status
 
-Early research and development. No playable build is available.
+Early development. The installation inspector is available.
+No playable build yet.
 
-## Target
+## Requirements
 
 - Linux x86_64
-- Native executable
-- Vulkan
+- C++20 compiler
+- CMake 3.20+
+- Ninja
+
+## Build
+
+    cmake -S . -B build -G Ninja
+    cmake --build build
+
+## Usage
+
+    ./build/robrun-inspect /path/to/robrun
+
+## Scope
+
+Native Linux executable without Wine or Proton.
 
 ## Disclaimer
 
