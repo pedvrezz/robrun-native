@@ -16,11 +16,18 @@ public static class ModelPreview
             (shaders != null ? "OK" : "FAILED"));
 
         var materialPath =
-            "Assets/Content/Character/Misc/Bags/Material/" +
-            "Bag01_type01_paint01.mat";
+            System.Environment.GetEnvironmentVariable("MATERIAL_PATH");
 
-        var originalMaterial =
-            bundle.LoadAsset<Material>(materialPath);
+        Material originalMaterial = null;
+
+        if (!string.IsNullOrEmpty(materialPath))
+        {
+            originalMaterial =
+                bundle.LoadAsset<Material>(materialPath);
+        }
+
+        Debug.Log("FALLBACK_MATERIAL_PATH: " +
+            (materialPath ?? "AUTO"));
 
         Debug.Log("ORIGINAL_MATERIAL: " +
             (originalMaterial != null ? originalMaterial.name : "NULL"));
