@@ -1,15 +1,60 @@
+using System;
+using System.IO;
 using UnityEngine;
 
 public class RuntimeProbe : MonoBehaviour
 {
     private void Start()
     {
-        Debug.Log("Native runtime initialized");
         Debug.Log("Unity: " + Application.unityVersion);
         Debug.Log("Platform: " + Application.platform);
-        Debug.Log("CPU: " + SystemInfo.processorType);
         Debug.Log("GPU: " + SystemInfo.graphicsDeviceName);
 
-        Application.Quit(0);
+        string path = Environment.GetEnvironmentVariable("BUNDLE_PATH");
+
+        if (string.IsNullOrEmpty(path) || !File.Exists(path))
+        {
+            Debug.LogError("Bundle file not found");
+            Application.Quit(1);
+            return;
+        }
+
+        Debug.Log("Bundle: " + Path.GetFileName(path));
+
+        try
+        {
+            var bundle = AssetBundle.LoadFromFile(path);
+
+            if (bundle == null)
+            {
+                Debug.LogError("BUNDLE_LOAD_FAILED");
+                Application.Quit(2);
+                return;
+            }
+
+            Debug.Log("BUNDLE_LOAD_SUCCESS");
+            Debug.Log("Asset count: " + bundle.GetAllAssetNames().Length);
+            Debug.Log("Scene count: " + bundle.GetAllScenePaths().Length);
+
+
+            foreach (string asset in bundle.GetAllAssetNames())
+            {
+                Debug.Log("ASSET: " + asset);
+            }
+
+            foreach (string scene in bundle.GetAllScenePaths())
+            {
+                Debug.Log("SCENE: " + scene);
+            }
+
+            bundle.Unload(true);
+
+            Application.Quit(0);
+        }
+        catch (Exception error)
+        {
+            Debug.LogError(error.ToString());
+            Application.Quit(3);
+        }
     }
 }
