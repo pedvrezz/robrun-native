@@ -132,6 +132,11 @@ public static class ModelPreview
 
         cameraObject.transform.LookAt(bounds.center);
 
+        var orbit = cameraObject.AddComponent<OrbitCamera>();
+        orbit.Initialize(bounds);
+
+
+
         var lightObject = new GameObject("PreviewLight");
         var light = lightObject.AddComponent<Light>();
 
