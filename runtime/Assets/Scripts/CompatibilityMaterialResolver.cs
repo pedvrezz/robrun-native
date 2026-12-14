@@ -36,9 +36,14 @@ public static class CompatibilityMaterialResolver
         Texture baseMap = null;
         string selectedProperty = null;
 
+        var availableProperties = source.GetTexturePropertyNames();
+
+        Debug.Log("RESOLVER_PROPERTIES: " + source.name +
+            " = " + string.Join(", ", availableProperties));
+
         foreach (string property in BaseProperties)
         {
-            if (!source.HasProperty(property))
+            if (Array.IndexOf(availableProperties, property) < 0)
                 continue;
 
             var texture = source.GetTexture(property);
