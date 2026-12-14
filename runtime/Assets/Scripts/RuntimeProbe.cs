@@ -47,6 +47,18 @@ public class RuntimeProbe : MonoBehaviour
                 Debug.Log("SCENE: " + scene);
             }
 
+
+            string modelPath =
+                Environment.GetEnvironmentVariable("MODEL_PATH");
+
+            if (!string.IsNullOrEmpty(modelPath))
+            {
+                if (!ModelPreview.Show(bundle, modelPath))
+                    Application.Quit(4);
+
+                return;
+            }
+
             bundle.Unload(true);
 
             Application.Quit(0);
