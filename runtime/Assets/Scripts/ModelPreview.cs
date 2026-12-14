@@ -4,7 +4,50 @@ public static class ModelPreview
 {
     public static bool Show(AssetBundle bundle, string path)
     {
+
+        var source = System.Environment.GetEnvironmentVariable("BUNDLE_PATH");
+        var directory = System.IO.Path.GetDirectoryName(source);
+        var shaderPath = System.IO.Path.Combine(
+            directory, "shaders_assets_all.bundle");
+
+        var shaders = AssetBundle.LoadFromFile(shaderPath);
+
+        Debug.Log("SHADER_BUNDLE: " +
+            (shaders != null ? "OK" : "FAILED"));
+
+        var materialPath =
+            "Assets/Content/Character/Misc/Bags/Material/" +
+            "Bag01_type01_paint01.mat";
+
+        var originalMaterial =
+            bundle.LoadAsset<Material>(materialPath);
+
+        Debug.Log("ORIGINAL_MATERIAL: " +
+            (originalMaterial != null ? originalMaterial.name : "NULL"));
+
+        if (originalMaterial != null)
+        {
+            var shader = originalMaterial.shader;
+
+            Debug.Log("ORIGINAL_SHADER: " +
+                (shader != null ? shader.name : "NULL"));
+
+            if (shader != null)
+                Debug.Log("ORIGINAL_SHADER_SUPPORTED: " +
+                    shader.isSupported);
+
+            foreach (string property in
+                originalMaterial.GetTexturePropertyNames())
+            {
+                var texture = originalMaterial.GetTexture(property);
+
+                Debug.Log("TEXTURE: " + property + " = " +
+                    (texture != null ? texture.name : "NULL"));
+            }
+        }
+
         var model = bundle.LoadAsset<GameObject>(path);
+
 
         if (model == null)
         {
