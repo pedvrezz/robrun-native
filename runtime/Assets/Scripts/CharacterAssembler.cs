@@ -39,7 +39,12 @@ public static class CharacterAssembler
                 source = head;
 
             else if (name == "m_head01_bald_lod0")
-                source = head;
+            {
+                if (Environment.GetEnvironmentVariable("DISABLE_BALD") == "1")
+                    Debug.Log("CHARACTER_PART_DISABLED: " + name);
+                else
+                    source = head;
+            }
 
             else if (name == "m_head01_eyebrows01_lod0")
                 source = eyebrows;
