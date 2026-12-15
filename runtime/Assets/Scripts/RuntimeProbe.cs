@@ -4,6 +4,34 @@ using UnityEngine;
 
 public class RuntimeProbe : MonoBehaviour
 {
+    private NativeBundleLoader dependencyLoader;
+    private AssetBundle standaloneBundle;
+
+    private void ReleaseBundles()
+    {
+        if (dependencyLoader != null)
+        {
+            dependencyLoader.Dispose();
+            dependencyLoader = null;
+        }
+
+        if (standaloneBundle != null)
+        {
+            standaloneBundle.Unload(true);
+            standaloneBundle = null;
+        }
+    }
+
+    private void OnApplicationQuit()
+    {
+        ReleaseBundles();
+    }
+
+    private void OnDestroy()
+    {
+        ReleaseBundles();
+    }
+
     private void Start()
     {
         Debug.Log("Unity: " + Application.unityVersion);
@@ -23,7 +51,34 @@ public class RuntimeProbe : MonoBehaviour
 
         try
         {
-            var bundle = AssetBundle.LoadFromFile(path);
+            string manifestPath =
+                Environment.GetEnvironmentVariable(
+                    "BUNDLE_MANIFEST");
+
+            AssetBundle bundle;
+
+            if (!string.IsNullOrWhiteSpace(manifestPath))
+            {
+                Debug.Log("BUNDLE_MODE: DEPENDENCY_MANIFEST");
+                Debug.Log("BUNDLE_MANIFEST: " + manifestPath);
+
+                dependencyLoader = new NativeBundleLoader();
+
+                bundle = dependencyLoader.LoadManifest(
+                    Path.GetDirectoryName(
+                        Path.GetFullPath(path)),
+                    manifestPath,
+                    Path.GetFileName(path));
+            }
+            else
+            {
+                Debug.Log("BUNDLE_MODE: STANDALONE");
+
+                standaloneBundle =
+                    AssetBundle.LoadFromFile(path);
+
+                bundle = standaloneBundle;
+            }
 
             if (bundle == null)
             {
@@ -52,7 +107,7 @@ public class RuntimeProbe : MonoBehaviour
                 "INSPECT_TYPED_ASSETS") == "1")
             {
                 TypedAssetInspector.Inspect(bundle);
-                bundle.Unload(true);
+                ReleaseBundles();
                 Application.Quit(0);
                 return;
             }
@@ -61,7 +116,7 @@ public class RuntimeProbe : MonoBehaviour
                 "INSPECT_ASSET_TYPES") == "1")
             {
                 AssetTypeInspector.Inspect(bundle);
-                bundle.Unload(true);
+                ReleaseBundles();
                 Application.Quit(0);
                 return;
             }
@@ -72,18 +127,22 @@ public class RuntimeProbe : MonoBehaviour
             if (!string.IsNullOrEmpty(modelPath))
             {
                 if (!ModelPreview.Show(bundle, modelPath))
+                {
+                    ReleaseBundles();
                     Application.Quit(4);
+                }
 
                 return;
             }
 
-            bundle.Unload(true);
+            ReleaseBundles();
 
             Application.Quit(0);
         }
         catch (Exception error)
         {
             Debug.LogError(error.ToString());
+            ReleaseBundles();
             Application.Quit(3);
         }
     }
