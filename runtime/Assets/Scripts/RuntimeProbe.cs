@@ -48,6 +48,15 @@ public class RuntimeProbe : MonoBehaviour
             }
 
 
+            if (Environment.GetEnvironmentVariable(
+                "INSPECT_ASSET_TYPES") == "1")
+            {
+                AssetTypeInspector.Inspect(bundle);
+                bundle.Unload(true);
+                Application.Quit(0);
+                return;
+            }
+
             string modelPath =
                 Environment.GetEnvironmentVariable("MODEL_PATH");
 
