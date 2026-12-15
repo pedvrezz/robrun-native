@@ -2,7 +2,10 @@ using UnityEngine;
 
 public static class ModelPreview
 {
-    public static bool Show(AssetBundle bundle, string path)
+    public static bool Show(
+        AssetBundle bundle,
+        string path,
+        NativeBundleLoader dependencyLoader = null)
     {
 
         var source = System.Environment.GetEnvironmentVariable("BUNDLE_PATH");
@@ -10,10 +13,24 @@ public static class ModelPreview
         var shaderPath = System.IO.Path.Combine(
             directory, "shaders_assets_all.bundle");
 
-        var shaders = AssetBundle.LoadFromFile(shaderPath);
+        AssetBundle shaders = null;
 
-        Debug.Log("SHADER_BUNDLE: " +
-            (shaders != null ? "OK" : "FAILED"));
+        if (dependencyLoader != null)
+        {
+            shaders = dependencyLoader.GetBundle(
+                "shaders_assets_all.bundle");
+
+            if (shaders != null)
+                Debug.Log("SHADER_BUNDLE: REUSED");
+        }
+
+        if (shaders == null)
+        {
+            shaders = AssetBundle.LoadFromFile(shaderPath);
+
+            Debug.Log("SHADER_BUNDLE: " +
+                (shaders != null ? "OK" : "FAILED"));
+        }
 
         var materialPath =
             System.Environment.GetEnvironmentVariable("MATERIAL_PATH");

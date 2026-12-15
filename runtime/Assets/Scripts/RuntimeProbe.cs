@@ -126,7 +126,8 @@ public class RuntimeProbe : MonoBehaviour
 
             if (!string.IsNullOrEmpty(modelPath))
             {
-                if (!ModelPreview.Show(bundle, modelPath))
+                if (!ModelPreview.Show(
+                    bundle, modelPath, dependencyLoader))
                 {
                     ReleaseBundles();
                     Application.Quit(4);
