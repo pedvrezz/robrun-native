@@ -91,3 +91,26 @@ original game source and cooperation from its developers.
 
 Original game assets and proprietary binaries are
 not distributed with this repository.
+
+
+## Dependency-Aware Runtime Milestone
+
+Completed:
+
+- Serialized bundle metadata indexing.
+- External CAB reference resolution.
+- Dependency graph construction.
+- Strongly connected component analysis.
+- Generation of 365 validated load manifests.
+- Native dependency loader implementation.
+- Successful six-bundle inspection.
+- Resolution of original shader references.
+
+Next steps:
+
+- Validate dependency-aware beard and hair loading.
+- Investigate alternative character head resources.
+- Validate eyebrow appearance rendering.
+- Test loader failure paths and resource cleanup.
+- Expand automated regression coverage.
+- Improve laboratory build reproducibility.
