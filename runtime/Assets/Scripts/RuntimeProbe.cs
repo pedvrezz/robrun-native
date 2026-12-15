@@ -49,6 +49,15 @@ public class RuntimeProbe : MonoBehaviour
 
 
             if (Environment.GetEnvironmentVariable(
+                "INSPECT_TYPED_ASSETS") == "1")
+            {
+                TypedAssetInspector.Inspect(bundle);
+                bundle.Unload(true);
+                Application.Quit(0);
+                return;
+            }
+
+            if (Environment.GetEnvironmentVariable(
                 "INSPECT_ASSET_TYPES") == "1")
             {
                 AssetTypeInspector.Inspect(bundle);
