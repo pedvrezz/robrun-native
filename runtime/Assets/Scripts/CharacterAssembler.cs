@@ -9,6 +9,9 @@ public static class CharacterAssembler
     public static void Assemble(
         GameObject instance, AssetBundle bundle)
     {
+        var appearance = CharacterAppearance.FromEnvironment();
+        appearance.Log();
+
         var body = bundle.LoadAsset<Material>(
             Root + "Bodies/Bodies_01_05/" +
             "m_body02_type01_paint01.mat");
@@ -65,6 +68,18 @@ public static class CharacterAssembler
 
                 hidden++;
                 continue;
+            }
+
+            if (name == "m_head01_eyebrows01_lod0")
+            {
+                material = new Material(material);
+                material.name = material.name + "_Appearance";
+
+                material.SetColor(
+                    "_Color", appearance.EyebrowColor);
+
+                Debug.Log("CHARACTER_TINT_APPLIED: " +
+                    name + " = " + appearance.EyebrowColor);
             }
 
             renderer.sharedMaterial = material;
