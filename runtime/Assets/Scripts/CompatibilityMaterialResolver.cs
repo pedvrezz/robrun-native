@@ -81,6 +81,65 @@ public static class CompatibilityMaterialResolver
                 source.GetTextureOffset(selectedProperty));
         }
 
+
+        string[] normalProperties =
+        {
+            "_BumpMap",
+            "_NormalMap",
+            "_NormalTex"
+        };
+
+        foreach (string property in normalProperties)
+        {
+            if (Array.IndexOf(availableProperties, property) < 0)
+                continue;
+
+            var normalMap = source.GetTexture(property);
+
+            if (normalMap == null)
+                continue;
+
+            material.SetTexture("_BumpMap", normalMap);
+
+            material.SetTextureScale(
+                "_BumpMap",
+                source.GetTextureScale(property));
+
+            material.SetTextureOffset(
+                "_BumpMap",
+                source.GetTextureOffset(property));
+
+            material.SetFloat("_UseNormalMap", 1f);
+            material.SetFloat("_NormalStrength", 1f);
+
+            Debug.Log("RESOLVED_NORMAL_MAP: " + normalMap.name);
+            break;
+        }
+
+        string sourceName = source.name.ToLowerInvariant();
+
+        bool alphaClip =
+            sourceName.Contains("eyebrow") ||
+            sourceName.Contains("eyelash") ||
+            sourceName.Contains("transparent") ||
+            sourceName.Contains("bristle") ||
+            sourceName.Contains("beard");
+
+        material.SetFloat("_UseAlphaClip", alphaClip ? 1f : 0f);
+        material.SetFloat("_Cutoff", 0.5f);
+        material.SetFloat("_Ambient", 0.55f);
+        material.SetFloat("_LightIntensity", 0.85f);
+
+        if (alphaClip)
+        {
+            material.renderQueue = 2450;
+            material.SetOverrideTag(
+                "RenderType", "TransparentCutout");
+        }
+
+        Debug.Log("RESOLVED_ALPHA_CLIP: " +
+            source.name + " = " + alphaClip);
+
         Cache[id] = material;
 
         Debug.Log("RESOLVED_MATERIAL: " + source.name);
