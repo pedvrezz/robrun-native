@@ -20,6 +20,9 @@ public static class CompatibilityMaterialResolver
         if (source == null)
             return null;
 
+        if (Environment.GetEnvironmentVariable("INSPECT_MATERIALS") == "1")
+            InspectMaterial(source);
+
         int id = source.GetInstanceID();
 
         if (Cache.TryGetValue(id, out var cached))
@@ -148,6 +151,70 @@ public static class CompatibilityMaterialResolver
             (baseMap != null ? baseMap.name : "NONE"));
 
         return material;
+    }
+
+    private static void InspectMaterial(Material source)
+    {
+        Debug.Log("MATERIAL_INSPECT: " + source.name);
+        Debug.Log("MATERIAL_SHADER: " + source.shader.name);
+        Debug.Log("MATERIAL_RENDER_QUEUE: " + source.renderQueue);
+
+        var shader = source.shader;
+
+        for (int i = 0; i < shader.GetPropertyCount(); i++)
+        {
+            string property = shader.GetPropertyName(i);
+            var type = shader.GetPropertyType(i);
+
+            try
+            {
+                switch (type)
+                {
+                    case UnityEngine.Rendering.ShaderPropertyType.Color:
+                        Debug.Log("MATERIAL_COLOR: " + property +
+                            " = " + source.GetColor(property));
+                        break;
+
+                    case UnityEngine.Rendering.ShaderPropertyType.Vector:
+                        Debug.Log("MATERIAL_VECTOR: " + property +
+                            " = " + source.GetVector(property));
+                        break;
+
+                    case UnityEngine.Rendering.ShaderPropertyType.Float:
+                    case UnityEngine.Rendering.ShaderPropertyType.Range:
+                        Debug.Log("MATERIAL_FLOAT: " + property +
+                            " = " + source.GetFloat(property));
+                        break;
+                }
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("MATERIAL_PROPERTY_ERROR: " +
+                    property + " = " + error.Message);
+            }
+        }
+
+        foreach (string property in source.GetTexturePropertyNames())
+        {
+            var texture = source.GetTexture(property);
+
+            if (texture == null)
+                continue;
+
+            Debug.Log("MATERIAL_TEXTURE: " + property +
+                " = " + texture.name +
+                " | Size: " + texture.width + "x" + texture.height +
+                " | GraphicsFormat: " + texture.graphicsFormat);
+
+            if (texture is Texture2D texture2D)
+            {
+                Debug.Log("MATERIAL_TEXTURE_FORMAT: " +
+                    property + " = " + texture2D.format +
+                    " | Readable: " + texture2D.isReadable);
+            }
+        }
+
+        Debug.Log("MATERIAL_INSPECTION_COMPLETE: " + source.name);
     }
 
     public static void Apply(GameObject instance,
